@@ -35,6 +35,7 @@ from app.visualizations import (
     format_model_name_fr,
 )
 from app.chat_interface import detect_user_intent, generate_response
+from theme_kit import inject as inject_theme, hero, mascot_html, brand
 
 
 def _safe_filename(s: Optional[str]) -> str:
@@ -150,6 +151,9 @@ h1 {
 }
 </style>
 """, unsafe_allow_html=True)
+
+# Thème unifié "or & crème" — injecté après le CSS embarqué pour primer.
+inject_theme()
 
 # --- Initialisation de la session ---
 def initialize_session():
@@ -1702,9 +1706,13 @@ def _replay_explanation(entities: Dict[str, Any]):
 
 # --- Interface ---
 def main():
-    st.markdown('<div class="workspace-label">Atelier de modélisation tabulaire</div>', unsafe_allow_html=True)
-    st.title("TabularAI")
-    st.caption("Un parcours guidé, de votre fichier au modèle interprétable.")
+    st.markdown(hero(
+        kicker="AUTOML · TABULAIRE",
+        title="TabularAI — modélisation automatique",
+        subtitle="Un parcours guidé, de votre fichier au modèle interprétable.",
+        mascot=mascot_html("gear", "Je règle vos modèles"),
+        highlight="automatique",
+    ), unsafe_allow_html=True)
     
     dataset_loaded = st.session_state.dataset is not None
     analysis_done = st.session_state.get('analysis_done', False)
@@ -1712,6 +1720,7 @@ def main():
     automl_done = st.session_state.get('automl_done', False)
 
     with st.sidebar:
+        st.markdown(brand("AutoML", "TabularAI", "Modèles · Évaluation · Explication"), unsafe_allow_html=True)
         st.header("Panneau de Contrôle")
         
         with st.expander("1. Charger un jeu de données", expanded=not dataset_loaded):

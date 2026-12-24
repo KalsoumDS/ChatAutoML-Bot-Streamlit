@@ -34,6 +34,7 @@ from app.visualizations import (
     plot_model_comparison, plot_feature_importance, plot_train_test_comparison
 )
 from app.chat_interface import detect_user_intent, generate_response
+from theme_kit import inject as inject_theme, hero, mascot_html, brand
 
 
 def _safe_filename(s: Optional[str]) -> str:
@@ -59,6 +60,7 @@ CHATBOT_ICON = getattr(cfg, 'CHATBOT_ICON', '🤖')
 CHATBOT_DESCRIPTION = getattr(cfg, 'CHATBOT_DESCRIPTION', 'Votre assistant AutoML pour données tabulaires.')
 
 st.set_page_config(page_title=CHATBOT_NAME, page_icon=CHATBOT_ICON, layout="wide")
+inject_theme()
 
 
 def _normalize_dataframe_for_streamlit(df: pd.DataFrame) -> pd.DataFrame:
@@ -805,7 +807,13 @@ def perform_automl():
 
 # --- Interface principale ---
 def main():
-    st.title(f"{CHATBOT_ICON} {CHATBOT_NAME}")
+    st.markdown(hero(
+        kicker="AUTOML · TABULAIRE",
+        title=f"{CHATBOT_NAME} — modélisation <span>automatique</span>",
+        subtitle=CHATBOT_DESCRIPTION + " Un parcours guidé, de votre fichier au modèle interprétable.",
+        mascot=mascot_html("gear", "Je règle vos modèles"),
+        highlight="automatique",
+    ), unsafe_allow_html=True)
 
     dataset_loaded = st.session_state.dataset is not None
     analysis_done = st.session_state.get('analysis_done', False)
@@ -813,6 +821,7 @@ def main():
     automl_done = st.session_state.get('automl_done', False)
 
     with st.sidebar:
+        st.markdown(brand("AutoML", CHATBOT_NAME.replace("ChatAutoML-Bot", "TabularAI"), "Modèles · Évaluation · Explication"), unsafe_allow_html=True)
         st.header("Panneau de Contrôle")
 
         with st.expander("1. Charger un Dataset", expanded=not dataset_loaded):
