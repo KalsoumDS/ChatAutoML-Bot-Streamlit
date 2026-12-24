@@ -91,15 +91,15 @@ footer {display: none;}
     background: transparent !important;
     border: 0 !important;
     box-shadow: none !important;
-    color: #F3E2C5 !important;
+    color: #8a6a2f !important;
 }
 [data-testid="stSidebarCollapsedControl"] button:hover,
 [data-testid="stExpandSidebarButton"]:hover,
 [data-testid="collapsedControl"] button:hover,
 [data-testid="stSidebarCollapseButton"] button:hover,
 [data-testid="stSidebarHeader"] button:hover {
-    background: rgba(243, 226, 197, .12) !important;
-    color: #FFFFFF !important;
+    background: rgba(154, 123, 79, .12) !important;
+    color: #2a1f11 !important;
 }
 [data-testid="stSidebarCollapsedControl"] svg,
 [data-testid="stExpandSidebarButton"] svg,
@@ -110,8 +110,8 @@ footer {display: none;}
 [data-testid="stExpandSidebarButton"] [data-testid="stIconMaterial"],
 [data-testid="stSidebarCollapseButton"] [data-testid="stIconMaterial"],
 [data-testid="stSidebarHeader"] button [data-testid="stIconMaterial"] {
-    color: #F3E2C5 !important;
-    fill: #F3E2C5 !important;
+    color: #8a6a2f !important;
+    fill: #8a6a2f !important;
 }
 [data-testid="stSidebarCollapsedControl"] button,
 [data-testid="stExpandSidebarButton"],
@@ -125,10 +125,10 @@ footer {display: none;}
     fill: #8a6a2f !important;
 }
 
-/* ---------- Sidebar ---------- */
+/* ---------- Sidebar (thème clair) ---------- */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #241b10 0%, var(--navy) 60%, #5c4326 140%) !important;
-    border-right: 0;
+    background: linear-gradient(180deg, #fbf6ea 0%, #f5eddf 100%) !important;
+    border-right: 1px solid #e2d5bd;
 }
 .brand-wrap {padding: 1rem .15rem 1.2rem;}
 .brand-mark {
@@ -136,30 +136,33 @@ footer {display: none;}
     display: flex; align-items: center; justify-content: center;
     background: radial-gradient(circle at 35% 30%, #F3E2C5 0%, var(--azure) 35%, var(--blue) 80%);
     color: #fff; font-size: 1.4rem; font-weight: 900;
-    border: 3px solid rgba(255, 255, 255, .35);
-    box-shadow: 0 12px 28px rgba(0, 0, 0, .22);
+    border: 3px solid rgba(154, 123, 79, .45);
+    box-shadow: 0 12px 28px rgba(58, 44, 23, .18);
     margin-bottom: 14px;
 }
-.brand-title {color: #fff; font-size: 1.18rem; font-weight: 800; letter-spacing: -.02em;}
-.brand-sub {color: rgba(255, 255, 255, .55); font-size: .74rem; margin-top: 4px;}
+.brand-title {color: var(--navy); font-size: 1.18rem; font-weight: 800; letter-spacing: -.02em;}
+.brand-sub {color: var(--muted); font-size: .74rem; margin-top: 4px;}
 .status-box {
     margin-top: 12px; padding: 12px 13px; border-radius: 14px;
     display: flex; gap: 9px; align-items: center;
-    border: 1px solid rgba(255, 255, 255, .10); background: rgba(255, 255, 255, .06);
-    color: rgba(255, 255, 255, .88); font-size: .77rem; font-weight: 650;
+    border: 1px solid var(--line); background: #fffdf8;
+    color: var(--navy); font-size: .77rem; font-weight: 650;
 }
-.status-dot {width: 8px; height: 8px; border-radius: 50%; background: #5BD6A0; box-shadow: 0 0 0 5px rgba(91, 214, 160, .15);}
+.status-dot {width: 8px; height: 8px; border-radius: 50%; background: #2E9E6B; box-shadow: 0 0 0 5px rgba(46, 158, 107, .15);}
 .sidebar-file {
-    margin-top: 18px; padding: 14px; border-radius: 15px;
-    background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .10);
+    margin-top: 10px; padding: 12px 14px; border-radius: 14px;
+    background: #fffdf8; border: 1px solid var(--line);
 }
-.sidebar-label {font-size: .60rem; letter-spacing: .13em; font-weight: 800; color: rgba(255, 255, 255, .42);}
-.sidebar-name {font-size: .79rem; font-weight: 700; color: #fff; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
-.sidebar-meta {font-size: .68rem; color: rgba(255, 255, 255, .55); margin-top: 4px;}
+.sidebar-label {font-size: .60rem; letter-spacing: .13em; font-weight: 800; color: #8a6a2f;}
+.sidebar-name {font-size: .79rem; font-weight: 700; color: var(--navy); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.sidebar-meta {font-size: .68rem; color: var(--muted); margin-top: 3px;}
 [data-testid="stSidebar"] .stButton > button {
-    background: rgba(255, 255, 255, .09) !important; color: #fff !important;
-    border: 1px solid rgba(255, 255, 255, .14) !important; border-radius: 12px !important;
+    background: #fffdf8 !important; color: var(--navy) !important;
+    border: 1px solid var(--line) !important; border-radius: 12px !important;
     min-height: 42px; box-shadow: none !important;
+}
+[data-testid="stSidebar"] .stButton > button:hover {
+    background: #f3ecdd !important; border-color: rgba(154, 123, 79, .5) !important;
 }
 [data-testid="stSidebar"] [data-testid="stFileUploader"] {
     max-width: 100% !important;
@@ -171,33 +174,34 @@ footer {display: none;}
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"],
 [data-testid="stSidebar"] label,
 [data-testid="stSidebar"] p,
+[data-testid="stSidebar"] li,
 [data-testid="stSidebar"] span {
-    color: rgba(255, 255, 255, .92) !important;
+    color: rgba(42, 31, 17, .92) !important;
 }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
 [data-testid="stSidebar"] small {
-    color: rgba(255, 255, 255, .55) !important;
+    color: var(--muted) !important;
 }
 [data-testid="stSidebar"] [data-testid="stAlert"] {
-    background: rgba(255, 255, 255, .07) !important;
-    border: 1px solid rgba(243, 226, 197, .25) !important;
-    color: #F3E2C5 !important;
+    background: #fbf4e6 !important;
+    border: 1px solid rgba(154, 123, 79, .40) !important;
+    color: var(--navy) !important;
 }
 
-/* ---------- Sidebar : contrôles formulaires sur fond sombre ---------- */
+/* ---------- Sidebar : contrôles formulaires (thème clair) ---------- */
 [data-testid="stSidebar"] .stTextInput input,
 [data-testid="stSidebar"] textarea,
 [data-testid="stSidebar"] [data-baseweb="input"] input,
 [data-testid="stSidebar"] [data-baseweb="input"] textarea {
-    background: rgba(255, 255, 255, .08) !important;
-    color: #F7F1E6 !important;
-    caret-color: #F3E2C5 !important;
-    border: 1px solid rgba(243, 226, 197, .30) !important;
+    background: #ffffff !important;
+    color: var(--navy) !important;
+    caret-color: var(--navy) !important;
+    border: 1px solid var(--line) !important;
     border-radius: 10px !important;
 }
 [data-testid="stSidebar"] .stTextInput input::placeholder,
 [data-testid="stSidebar"] textarea::placeholder {
-    color: rgba(247, 241, 230, .45) !important;
+    color: rgba(122, 106, 82, .65) !important;
 }
 [data-testid="stSidebar"] .stTextInput input:focus,
 [data-testid="stSidebar"] textarea:focus {
@@ -205,18 +209,18 @@ footer {display: none;}
     box-shadow: 0 0 0 2px rgba(200, 160, 104, .30) !important;
 }
 [data-testid="stSidebar"] [data-baseweb="select"] > div {
-    background: rgba(255, 255, 255, .08) !important;
-    color: #F7F1E6 !important;
-    border: 1px solid rgba(243, 226, 197, .30) !important;
+    background: #ffffff !important;
+    color: var(--navy) !important;
+    border: 1px solid var(--line) !important;
     border-radius: 10px !important;
 }
 [data-testid="stSidebar"] [data-baseweb="select"] svg {
-    color: #D9BC8A !important;
-    fill: #D9BC8A !important;
+    color: #8a6a2f !important;
+    fill: #8a6a2f !important;
 }
 [data-testid="stSidebar"] [data-testid="stExpander"] {
-    background: rgba(255, 255, 255, .05) !important;
-    border: 1px solid rgba(243, 226, 197, .18) !important;
+    background: #fffdf8 !important;
+    border: 1px solid var(--line) !important;
     border-radius: 14px !important;
     overflow: hidden;
 }
@@ -226,20 +230,20 @@ footer {display: none;}
 [data-testid="stSidebar"] [data-testid="stExpander"] summary,
 [data-testid="stSidebar"] [data-testid="stExpander"] summary p,
 [data-testid="stSidebar"] [data-testid="stExpander"] summary span {
-    color: #F3E2C5 !important;
+    color: var(--navy) !important;
 }
 [data-testid="stSidebar"] [data-testid="stSlider"] label,
 [data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stWidgetLabel"],
 [data-testid="stSidebar"] [data-testid="stSlider"] p,
 [data-testid="stSidebar"] [data-testid="stSlider"] span,
 [data-testid="stSidebar"] [data-testid="stSlider"] div {
-    color: rgba(247, 241, 230, .85) !important;
+    color: rgba(42, 31, 17, .85) !important;
 }
 [data-testid="stSidebar"] [data-testid="stSlider"] [role="slider"] {
     background: var(--azure) !important;
 }
 [data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stSliderTrack"] {
-    background: rgba(255, 255, 255, .18) !important;
+    background: rgba(42, 31, 17, .15) !important;
 }
 
 /* ---------- Hero ---------- */
