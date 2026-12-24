@@ -20,6 +20,7 @@ import streamlit as st
 # ── Palette ────────────────────────────────────────────────────────────────
 CSS = r"""
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root {
     --ice: #f7f1e6;
     --paper: #fffdf8;
@@ -53,7 +54,7 @@ html, body, [class*="css"] {
     background:
         radial-gradient(900px 520px at 96% -6%, rgba(216, 180, 120, .28), transparent 60%),
         radial-gradient(820px 540px at -6% 106%, rgba(243, 226, 197, .95), transparent 62%),
-        linear-gradient(180deg, #FBF7EE 0%, #F5EDDF 55%, #F7F0E2 100%);
+        linear-gradient(180deg, #FBF7EE 0%, #F5EDDF 55%, #F7F0E2 100%) !important;
     color: var(--dark);
 }
 
@@ -126,7 +127,7 @@ footer {display: none;}
 
 /* ---------- Sidebar ---------- */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #241b10 0%, var(--navy) 60%, #5c4326 140%);
+    background: linear-gradient(180deg, #241b10 0%, var(--navy) 60%, #5c4326 140%) !important;
     border-right: 0;
 }
 .brand-wrap {padding: 1rem .15rem 1.2rem;}
