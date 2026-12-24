@@ -3,20 +3,19 @@ Module définissant les modèles et grilles d'hyperparamètres pour AutoML
 """
 from sklearn.linear_model import LogisticRegression, LinearRegression, Ridge, Lasso
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor, GradientBoostingClassifier, GradientBoostingRegressor
-from sklearn.svm import SVC, SVR
+from sklearn.svm import SVC
 from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
-from typing import Dict, List, Any
-import numpy as np
+from typing import Dict, Any
 
 
 class ModelZoo:
     """Définit les modèles et leurs grilles d'hyperparamètres"""
-    
+
     @staticmethod
     def get_classification_models() -> Dict[str, Dict[str, Any]]:
         """
         Retourne les modèles de classification et leurs grilles
-        
+
         Returns:
             Dictionnaire {nom_modele: {'model': classe, 'params': grille}}
         """
@@ -64,7 +63,7 @@ class ModelZoo:
                 }
             }
         }
-        
+
         # Ajouter XGBoost si disponible
         try:
             import xgboost as xgb
@@ -80,7 +79,7 @@ class ModelZoo:
             }
         except ImportError:
             pass
-        
+
         # Ajouter LightGBM si disponible
         try:
             import lightgbm as lgb
@@ -96,14 +95,14 @@ class ModelZoo:
             }
         except ImportError:
             pass
-        
+
         return models
-    
+
     @staticmethod
     def get_regression_models() -> Dict[str, Dict[str, Any]]:
         """
         Retourne les modèles de régression et leurs grilles
-        
+
         Returns:
             Dictionnaire {nom_modele: {'model': classe, 'params': grille}}
         """
@@ -152,7 +151,7 @@ class ModelZoo:
                 }
             }
         }
-        
+
         # Ajouter XGBoost si disponible
         try:
             import xgboost as xgb
@@ -168,7 +167,7 @@ class ModelZoo:
             }
         except ImportError:
             pass
-        
+
         # Ajouter LightGBM si disponible
         try:
             import lightgbm as lgb
@@ -184,9 +183,9 @@ class ModelZoo:
             }
         except ImportError:
             pass
-        
+
         return models
-    
+
     @staticmethod
     def get_models_for_task(task_type: str) -> Dict[str, Dict[str, Any]]:
         """Retourne les modèles selon le type de tâche"""

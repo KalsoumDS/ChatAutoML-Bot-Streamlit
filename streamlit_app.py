@@ -6,7 +6,6 @@ Version avec un flux de travail étape par étape et des expanders dynamiques.
 """
 import numpy as np
 import pandas as pd
-import plotly.express as px
 import streamlit as st
 
 from pathlib import Path
@@ -16,8 +15,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from app.dashboard import create_final_summary
-from typing import Any, Dict, List, Optional
-from datetime import datetime
+from typing import Any, Dict, Optional
 import io
 
 from automl.data_loader import DataLoader
@@ -52,8 +50,13 @@ try:
     import config.config as cfg
 except ImportError:
     class DefaultConfig:
-        MAX_FILE_SIZE_MB = 100; TEST_SIZE = 0.2; RANDOM_STATE = 42; CV_FOLDS = 5
-        SEARCH_METHOD = 'grid'; N_ITER_RANDOM_SEARCH = 20; RESAMPLING_STRATEGY = 'auto'
+        MAX_FILE_SIZE_MB = 100
+        TEST_SIZE = 0.2
+        RANDOM_STATE = 42
+        CV_FOLDS = 5
+        SEARCH_METHOD = 'grid'
+        N_ITER_RANDOM_SEARCH = 20
+        RESAMPLING_STRATEGY = 'auto'
     cfg = DefaultConfig()
 
 CHATBOT_NAME = getattr(cfg, 'CHATBOT_NAME', "ChatAutoML-Bot")
@@ -277,7 +280,7 @@ def _load_tabular_data(source: io.BytesIO, filename: str) -> pd.DataFrame:
             seps = [',', ';', '\t']
             counts = {s: sample.count(s) for s in seps}
             sep = max(counts, key=counts.get) if any(counts.values()) else ','
-        
+
         source.seek(0) # Rembobiner la source avant la lecture par pandas
         return pd.read_csv(source, sep=sep)
     elif ext in ['.xlsx', '.xls']:
@@ -318,7 +321,8 @@ def display_chat():
             elif msg.get("content_type") == "plot":
                 st.plotly_chart(content, width='stretch')
             elif msg.get("content_type") == "mixed":
-                if "text" in content: st.markdown(content["text"], unsafe_allow_html=True)
+                if "text" in content:
+                    st.markdown(content["text"], unsafe_allow_html=True)
                 if "markdown" in content and content.get("markdown"):
                     st.markdown(content["markdown"])
                 if "dataframes" in content:
@@ -327,7 +331,8 @@ def display_chat():
                             st.dataframe(_normalize_dataframe_for_streamlit(df), width='stretch')
                 if "plots" in content:
                     for plot in content.get("plots", []):
-                        if plot: st.plotly_chart(plot, width='stretch')
+                        if plot:
+                            st.plotly_chart(plot, width='stretch')
 
 # --- Fonctions du Pipeline ---
 
@@ -522,10 +527,10 @@ def perform_analysis():
             f"Numériques : <b>{len(numeric_cols)}</b> — Catégorielles/texte : <b>{len(cat_cols)}</b>.<br/>"
             "Les stats (min/max) aident à repérer des outliers; les échelles différentes motivent le scaling."
         )
-        stats_actions = "Action : si outliers forts, privilégier modèles robustes (arbres/boosting) ou transformations."
+        _stats_actions = "Action : si outliers forts, privilégier modèles robustes (arbres/boosting) ou transformations."
     except Exception:
         stats_comment = "Statistiques générales calculées."
-        stats_actions = "Action : utiliser ces stats pour décider scaling/robustesse/outliers."
+        _stats_actions = "Action : utiliser ces stats pour décider scaling/robustesse/outliers."
 
     stats_extra_comment = ""
     try:
@@ -610,13 +615,13 @@ def perform_analysis():
                 counts = y.value_counts(dropna=False)
                 major_pct = float(counts.max() / max(1, counts.sum()) * 100)
                 tgt_comment = f"Classes : <b>{int(counts.shape[0])}</b> — Majoritaire : <b>{major_pct:.1f}%</b>."
-                tgt_actions = "Si > ~70% majoritaire : on applique SMOTE/over/under-sampling pour éviter un modèle biaisé."
+                _tgt_actions = "Si > ~70% majoritaire : on applique SMOTE/over/under-sampling pour éviter un modèle biaisé."
             else:
                 tgt_comment = "On observe la forme (asymétrie) et les outliers."
-                tgt_actions = "Si la distribution est très asymétrique : certains modèles (arbres/boosting) marchent mieux; on peut aussi envisager une transformation (log) si besoin."
+                _tgt_actions = "Si la distribution est très asymétrique : certains modèles (arbres/boosting) marchent mieux; on peut aussi envisager une transformation (log) si besoin."
         except Exception:
             tgt_comment = "Distribution calculée."
-            tgt_actions = "Elle aide à détecter un déséquilibre (classification) ou des outliers (régression)."
+            _tgt_actions = "Elle aide à détecter un déséquilibre (classification) ou des outliers (régression)."
 
         # Tableau value_counts cible (count + %)
         target_counts_df = None
@@ -1622,7 +1627,7 @@ def main():
         mascot=mascot_html("gear", "Je règle vos modèles"),
         highlight="automatique",
     ), unsafe_allow_html=True)
-    
+
     dataset_loaded = st.session_state.dataset is not None
     analysis_done = st.session_state.get('analysis_done', False)
     preprocessing_done = st.session_state.get('preprocessing_done', False)
@@ -1631,7 +1636,7 @@ def main():
     with st.sidebar:
         st.markdown(brand("AutoML", "TabularAI", "Modèles · Évaluation · Explication"), unsafe_allow_html=True)
         st.header("Panneau de Contrôle")
-        
+
         with st.expander("1. Charger un jeu de données", expanded=not dataset_loaded):
             uploaded_file = st.file_uploader("Importer un fichier", type=['csv', 'xlsx', 'xls', 'parquet', 'json'], label_visibility="collapsed")
             if uploaded_file:
@@ -1648,7 +1653,8 @@ def main():
                         add_message("assistant", f"✅ Jeu de données `{uploaded_file.name}` chargé. Choisissez une cible.")
                         st.rerun()
                     except Exception as e:
-                        import traceback, os
+                        import traceback
+                        import os
                         tb = traceback.format_exc()
                         os.makedirs('logs', exist_ok=True)
                         with open('logs/streamlit_errors.log', 'a', encoding='utf-8') as fh:
@@ -1657,7 +1663,7 @@ def main():
                         st.error(f"Erreur de lecture: {e}")
                         with st.expander("Afficher la trace d'erreur complète"):
                             st.code(tb)
-        
+
         if dataset_loaded:
             st.success(f"Jeu de données : `{st.session_state.current_file_name}`")
 
@@ -1678,7 +1684,7 @@ def main():
                     st.session_state.task_type = DataLoader().detect_task_type(df, selected_target)
                     add_message("assistant", f"🎯 Cible : `{selected_target}` (Tâche : {st.session_state.task_type}).")
                     st.rerun()
-                
+
                 if st.session_state.get('target_column') and not analysis_done:
                     if st.button("🔍 Analyser le jeu de données", width='stretch', type="primary"):
                         perform_analysis()
@@ -1703,7 +1709,7 @@ def main():
                         st.rerun()
             if automl_done:
                 st.success("AutoML terminé.")
-        
+
         st.divider()
         if st.button("🔄 Recommencer", width='stretch'):
             initialize_session()

@@ -1,10 +1,7 @@
 """
 Module d'interface conversationnelle pour le chatbot
 """
-import streamlit as st
-from typing import Dict, Any, List, Optional
-import pandas as pd
-import numpy as np
+from typing import Dict, Any
 import re
 from app.visualizations import format_model_name_fr
 
@@ -21,7 +18,7 @@ def show_welcome_message():
         chatbot_name = "ChatAutoML-Bot"
         chatbot_description = "Votre assistant intelligent pour l'AutoML sur données tabulaires"
         chatbot_icon = "🤖"
-    
+
     welcome_text = f"""
 <div style="text-align: center; padding: 1rem 0 2rem 0;">
     <h1 style="color: #1f77b4; margin-bottom: 0.5rem; font-size: 2rem;">{chatbot_icon} {chatbot_name}</h1>
@@ -64,7 +61,7 @@ def show_welcome_message():
 def detect_user_intent(message: str) -> Dict[str, Any]:
     """
     Détecte l'intention de l'utilisateur à partir de son message
-    
+
     Returns:
         Dict avec 'intent', 'confidence', 'entities'
     """
@@ -72,7 +69,7 @@ def detect_user_intent(message: str) -> Dict[str, Any]:
 
     # Normaliser un peu
     message_lower = " ".join(message_lower.split())
-    
+
     # Salutations
     if any(word in message_lower for word in ['bonjour', 'salut', 'hello', 'hi', 'coucou']):
         return {'intent': 'greeting', 'confidence': 0.9, 'entities': {}}
@@ -177,17 +174,17 @@ def detect_user_intent(message: str) -> Dict[str, Any]:
         elif any(w in message_lower for w in ["clair", "light"]):
             entities['theme'] = 'clair'
         return {'intent': 'change_theme', 'confidence': 0.75, 'entities': entities}
-    
+
     # Charger un dataset (éviter de capturer toutes les phrases qui mentionnent juste "dataset")
     if any(word in message_lower for word in ['charger', 'upload', 'importer', 'téléverser', 'televerser', 'fichier']) or (
         'dataset' in message_lower and any(v in message_lower for v in ['charger', 'upload', 'importer'])
     ):
         return {'intent': 'load_data', 'confidence': 0.9, 'entities': {}}
-    
+
     # Preprocessing
     if any(word in message_lower for word in ['preprocessing', 'pretraitement', 'nettoyer', 'préparer', 'traiter']):
         return {'intent': 'preprocessing', 'confidence': 0.9, 'entities': {}}
-    
+
     # Lancer AutoML (plus strict pour éviter de capturer "train/test" ou "modèle" dans une question)
     if (
         'automl' in message_lower
@@ -195,19 +192,19 @@ def detect_user_intent(message: str) -> Dict[str, Any]:
         or any(word in message_lower for word in ['entraîner', 'entrainer']) and any(word in message_lower for word in ['modèle', 'modele', 'pipeline'])
     ):
         return {'intent': 'run_automl', 'confidence': 0.85, 'entities': {}}
-    
+
     # Questions sur les données
     if any(word in message_lower for word in ['données', 'dataset', 'colonnes', 'lignes', 'statistiques']):
         return {'intent': 'ask_about_data', 'confidence': 0.8, 'entities': {}}
-    
+
     # Questions sur les modèles
     if any(word in message_lower for word in ['modèle', 'model', 'performance', 'score', 'résultat']):
         return {'intent': 'ask_about_models', 'confidence': 0.8, 'entities': {}}
-    
+
     # Aide
     if any(word in message_lower for word in ['aide', 'help', 'commande', 'menu', 'que puis']):
         return {'intent': 'help', 'confidence': 0.9, 'entities': {}}
-    
+
     # Question générale
     if '?' in message or any(word in message_lower for word in [
         'quoi', 'comment', 'pourquoi', 'explique',
@@ -220,32 +217,30 @@ def detect_user_intent(message: str) -> Dict[str, Any]:
         'hyperparam', 'hyperparamètre', 'hyperparametre', 'grid', 'random search'
     ]):
         return {'intent': 'question', 'confidence': 0.7, 'entities': {}}
-    
+
     # Par défaut
     return {'intent': 'general', 'confidence': 0.5, 'entities': {}}
 
 
-def generate_response(intent: Dict[str, Any], context: Dict[str, Any], 
+def generate_response(intent: Dict[str, Any], context: Dict[str, Any],
                      llm_explainer, message: str = "") -> str:
     """Génère une réponse basée sur l'intention détectée"""
-    
+
     intent_type = intent.get('intent', 'general')
-    
+
     # Récupérer le nom du chatbot depuis la config
     try:
         import config.config as cfg
         chatbot_name = cfg.CHATBOT_NAME
-        chatbot_icon = getattr(cfg, 'CHATBOT_ICON', '🤖')
     except (ImportError, AttributeError):
         chatbot_name = "ChatAutoML-Bot"
-        chatbot_icon = "🤖"
-    
+
     if intent_type == 'greeting':
         dataset = context.get('dataset')
         target_column = context.get('target_column')
         automl_done = bool(context.get('automl_done', False))
         selection_result = context.get('selection_result')
-        
+
         if dataset is not None and target_column is not None and automl_done:
             best_name = None
             try:
@@ -263,7 +258,7 @@ def generate_response(intent: Dict[str, Any], context: Dict[str, Any],
 Tu peux me demander :
 - "explique la comparaison des modèles"
 - "explique l'évaluation"
-- "reviens sur le prétraitement""" 
+- "reviens sur le prétraitement"""
 
         if dataset is not None and target_column is not None:
             task_type = context.get('task_type', 'inconnu')
@@ -275,21 +270,21 @@ Tu peux me demander :
 - Type : {task_type}
 
 **Prochaine étape** : Cliquez sur "🚀 Lancer AutoML" dans le menu latéral."""
-        
+
         elif dataset is not None:
-            return f"""Bonjour ! 👋
+            return """Bonjour ! 👋
 
 **Jeu de données chargé** ✅
 
 **Prochaine étape** : Sélectionnez la colonne cible dans le menu latéral."""
-        
+
         else:
             return f"""Bonjour ! 👋
 
 Je suis {chatbot_name}.
 
 **Pour commencer** : Chargez un fichier via le menu latéral (CSV, Excel, Parquet, JSON)."""
-    
+
     elif intent_type == 'status_check':
         dataset = context.get('dataset')
         target_column = context.get('target_column')
@@ -338,7 +333,7 @@ Je suis {chatbot_name}.
                 'final_summary': 'Résumé global',
             }
             return f"✅ D'accord. Je reviens sur <b>{labels.get(section, section)}</b> et je la ré-affiche avec les tableaux/graphes."
-        return "✅ D'accord. Dis-moi sur quelle partie tu veux revenir : analyse, prétraitement, déséquilibre, comparaison, évaluation, importance." 
+        return "✅ D'accord. Dis-moi sur quelle partie tu veux revenir : analyse, prétraitement, déséquilibre, comparaison, évaluation, importance."
 
     elif intent_type == 'redo_step':
         entities = intent.get('entities') or {}
@@ -357,8 +352,8 @@ Je suis {chatbot_name}.
                 'final_summary': 'Résumé global',
             }
             return f"✅ D'accord. Je relance <b>{labels.get(section, section)}</b>."
-        return "✅ D'accord. Dis-moi quelle partie je dois refaire : analyse, prétraitement, AutoML." 
-    
+        return "✅ D'accord. Dis-moi quelle partie je dois refaire : analyse, prétraitement, AutoML."
+
     elif intent_type == 'load_data':
         return """📁 **Charger un jeu de données**
 
@@ -368,7 +363,7 @@ Je suis {chatbot_name}.
 4. Choisissez la colonne cible
 
 **Formats** : CSV, Excel, Parquet, JSON"""
-    
+
     elif intent_type == 'preprocessing':
         if context.get('dataset') is None:
             return """🔧 **Prétraitement**
@@ -382,7 +377,7 @@ Effectué automatiquement lors du lancement d'AutoML :
 - Encodage des catégorielles
 - Normalisation des numériques
 - Séparation entraînement/test (80/20)"""
-    
+
     elif intent_type == 'run_automl':
         if context.get('dataset') is None:
             return """🚀 **Lancer AutoML**
@@ -403,7 +398,7 @@ Cliquez sur "🚀 Lancer AutoML" dans le menu latéral.
 3. Recherche de modèles
 4. Sélection du meilleur
 5. Évaluation et explications"""
-    
+
     elif intent_type == 'reset_pipeline':
         return (
             "✅ D'accord. Je peux **refaire le parcours** (analyse → prétraitement → AutoML) sans supprimer le jeu de données.\n\n"
@@ -454,7 +449,7 @@ Cliquez sur "🚀 Lancer AutoML" dans le menu latéral.
 - Variables importantes ?
 
 **Menu latéral** : Charger un jeu de données, Sélectionner la cible, Lancer AutoML"""
-    
+
     elif intent_type == 'ask_about_data':
         if context.get('analysis'):
             return llm_explainer.answer_question(message, context)
@@ -462,7 +457,7 @@ Cliquez sur "🚀 Lancer AutoML" dans le menu latéral.
             return """📊 **Questions sur les données**
 
 Chargez d'abord un jeu de données via le menu latéral."""
-    
+
     elif intent_type == 'ask_about_models':
         if context.get('selection_result'):
             return llm_explainer.answer_question(message, context)
@@ -470,11 +465,11 @@ Chargez d'abord un jeu de données via le menu latéral."""
             return """🤖 **Questions sur les modèles**
 
 Lancez d'abord AutoML via le menu latéral."""
-    
+
     elif intent_type == 'question':
         # Utiliser le LLM explainer pour répondre
         return llm_explainer.answer_question(message, context)
-    
+
     else:
         # Fallback intelligent : tenter de répondre en langage naturel
         try:

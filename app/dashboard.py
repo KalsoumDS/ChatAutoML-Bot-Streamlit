@@ -1,13 +1,11 @@
 """
 Module pour créer un dashboard intuitif avec menu
 """
-import streamlit as st
 from typing import Dict, Any, Optional
-import pandas as pd
 from app.visualizations import format_model_name_fr
 
 
-def create_final_summary(analysis: Dict[str, Any], 
+def create_final_summary(analysis: Dict[str, Any],
                         preprocessing_info: Dict[str, Any],
                         resampling_info: Optional[Dict[str, Any]],
                         search_results: list,
@@ -66,7 +64,7 @@ def create_final_summary(analysis: Dict[str, Any],
 
 ### 2.2 Gestion des Valeurs Manquantes
 """
-    
+
     # Détails sur l'imputation
     missing_cols = [col for col, info in analysis.get('missing_values', {}).items() if info.get('count', 0) > 0]
     if missing_cols:
@@ -77,7 +75,7 @@ def create_final_summary(analysis: Dict[str, Any],
         summary += "  - Booléennes → Imputation par le **mode**\n"
     else:
         summary += "- ✅ **Aucune valeur manquante** détectée\n"
-    
+
     summary += f"""
 ### 2.3 Encodage des variables catégorielles
 - **Méthode** : encodage one-hot
@@ -101,7 +99,7 @@ def create_final_summary(analysis: Dict[str, Any],
 
 ## ⚖️ 3. Gestion du Déséquilibre (Classification uniquement)
 """
-    
+
     if task_type == 'classification' and resampling_info:
         if resampling_info.get('applied'):
             summary += f"""**⚠️ Déséquilibre détecté et corrigé**
@@ -120,7 +118,7 @@ def create_final_summary(analysis: Dict[str, Any],
 """
     else:
         summary += "- N/A (Régression ou classes équilibrées)\n"
-    
+
     summary += f"""
 ---
 
@@ -130,7 +128,7 @@ def create_final_summary(analysis: Dict[str, Any],
 **{len(search_results)} modèles** ont été testés avec optimisation d'hyperparamètres :
 
 """
-    
+
     for i, result in enumerate(search_results, 1):
         summary += f"{i}. **{format_model_name_fr(result['model_name'])}**\n"
         summary += f"   - Score : {result['best_score']:.4f}\n"
@@ -138,7 +136,7 @@ def create_final_summary(analysis: Dict[str, Any],
         if result.get('best_params'):
             summary += f"   - Meilleurs hyperparamètres : {result['best_params']}\n"
         summary += "\n"
-    
+
     summary += f"""
 ### 4.2 Méthode d'Optimisation
 - **Validation croisée** : {preprocessing_info.get('cv_folds', 5)} plis
@@ -157,10 +155,10 @@ def create_final_summary(analysis: Dict[str, Any],
 
 ### 5.2 Hyperparamètres Optimaux
 """
-    
+
     for param, value in selection_result.get('best_params', {}).items():
         summary += f"- **{param}** : {value}\n"
-    
+
     summary += f"""
 ### 5.3 Pourquoi ce modèle ?
 Ce modèle a été sélectionné car il présente la **meilleure performance** sur l’indicateur « {metric_label} » après optimisation des hyperparamètres. Ceux-ci ont été choisis pour équilibrer la complexité du modèle et sa capacité de généralisation.
@@ -171,10 +169,10 @@ Ce modèle a été sélectionné car il présente la **meilleure performance** s
 
 ### 6.1 Performances sur les données d’entraînement et de test
 """
-    
+
     train_metrics = evaluation.get('train_metrics', {})
     test_metrics = evaluation.get('test_metrics', {})
-    
+
     if task_type == 'classification':
         summary += f"""
 | Indicateur | Entraînement | Test | Écart |
@@ -192,9 +190,9 @@ Ce modèle a été sélectionné car il présente la **meilleure performance** s
 | **Racine de l’erreur quadratique moyenne** | {train_metrics.get('rmse', 0):.4f} | {test_metrics.get('rmse', 0):.4f} | {abs(train_metrics.get('rmse', 0) - test_metrics.get('rmse', 0)):.4f} |
 | **Erreur absolue moyenne** | {train_metrics.get('mae', 0):.4f} | {test_metrics.get('mae', 0):.4f} | {abs(train_metrics.get('mae', 0) - test_metrics.get('mae', 0)):.4f} |
 """
-    
+
     summary += "\n### 6.2 Diagnostic de Généralisation\n"
-    
+
     if evaluation.get('overfitting', {}).get('detected'):
         overfitting = evaluation['overfitting']
         summary += f"""⚠️ **SURAPPRENTISSAGE DÉTECTÉ**
@@ -224,8 +222,8 @@ Ce modèle a été sélectionné car il présente la **meilleure performance** s
 - Le modèle généralise correctement aux nouvelles données
 
 """
-    
-    summary += f"""
+
+    summary += """
 ---
 
 ## 💡 7. Constats et recommandations
@@ -233,41 +231,41 @@ Ce modèle a été sélectionné car il présente la **meilleure performance** s
 ### 7.1 Points Forts
 - ✅ Prétraitement complet et adapté au type de données
 """
-    
+
     if task_type == 'classification' and resampling_info and resampling_info.get('applied'):
         summary += "- ✅ Déséquilibre des classes géré efficacement\n"
-    
+
     summary += f"- ✅ {len(search_results)} modèles testés avec optimisation rigoureuse\n"
     summary += f"- ✅ Meilleur modèle sélectionné : {format_model_name_fr(selection_result.get('best_model_name', 'N/A'))}\n"
-    
+
     summary += "\n### 7.2 Points d'Attention\n"
-    
+
     # Vérifier les valeurs manquantes
-    missing_cols = [col for col, info in analysis.get('missing_values', {}).items() 
+    missing_cols = [col for col, info in analysis.get('missing_values', {}).items()
                    if info.get('percentage', 0) > 10]
     if missing_cols:
         summary += f"- ⚠️ {len(missing_cols)} colonnes ont plus de 10% de valeurs manquantes\n"
-    
+
     # Overfitting/underfitting
     if evaluation.get('overfitting', {}).get('detected'):
         summary += "- ⚠️ Surapprentissage détecté — une attention est nécessaire\n"
     elif evaluation.get('underfitting', {}).get('detected'):
         summary += "- ⚠️ Sous-apprentissage détecté — le modèle peut être amélioré\n"
-    
+
     summary += "\n### 7.3 Pistes d'Amélioration\n"
     summary += "1. **Création de variables** : concevoir de nouvelles variables à partir des variables existantes\n"
     summary += "2. **Collecte de données** : Plus de données d'entraînement peuvent améliorer les performances\n"
     summary += "3. **Hyperparamètres** : Affiner davantage les hyperparamètres du meilleur modèle\n"
     summary += "4. **Modèles avancés** : Tester des modèles plus sophistiqués (XGBoost, LightGBM si pas déjà fait)\n"
-    
+
     if evaluation.get('overfitting', {}).get('detected'):
         summary += "5. **Régularisation** : augmenter la régularisation pour réduire le surapprentissage\n"
-    
+
     summary += "\n---\n\n"
     summary += "## ✅ Conclusion\n\n"
     summary += f"Le parcours AutoML a été exécuté avec succès ! Le modèle **{format_model_name_fr(selection_result.get('best_model_name', 'N/A'))}** "
     summary += f"a été sélectionné avec un score de **{selection_result.get('best_score', 0):.4f}**. "
     summary += "Le modèle est prêt à être utilisé pour faire des prédictions sur de nouvelles données.\n\n"
     summary += "**🎯 Prochaines étapes** : Utiliser ce modèle pour faire des prédictions ou continuer à l'optimiser selon vos besoins."
-    
+
     return summary
