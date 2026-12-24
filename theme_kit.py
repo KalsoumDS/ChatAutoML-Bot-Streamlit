@@ -183,6 +183,64 @@ footer {display: none;}
     color: #F3E2C5 !important;
 }
 
+/* ---------- Sidebar : contrôles formulaires sur fond sombre ---------- */
+[data-testid="stSidebar"] .stTextInput input,
+[data-testid="stSidebar"] textarea,
+[data-testid="stSidebar"] [data-baseweb="input"] input,
+[data-testid="stSidebar"] [data-baseweb="input"] textarea {
+    background: rgba(255, 255, 255, .08) !important;
+    color: #F7F1E6 !important;
+    caret-color: #F3E2C5 !important;
+    border: 1px solid rgba(243, 226, 197, .30) !important;
+    border-radius: 10px !important;
+}
+[data-testid="stSidebar"] .stTextInput input::placeholder,
+[data-testid="stSidebar"] textarea::placeholder {
+    color: rgba(247, 241, 230, .45) !important;
+}
+[data-testid="stSidebar"] .stTextInput input:focus,
+[data-testid="stSidebar"] textarea:focus {
+    border-color: var(--azure) !important;
+    box-shadow: 0 0 0 2px rgba(200, 160, 104, .30) !important;
+}
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    background: rgba(255, 255, 255, .08) !important;
+    color: #F7F1E6 !important;
+    border: 1px solid rgba(243, 226, 197, .30) !important;
+    border-radius: 10px !important;
+}
+[data-testid="stSidebar"] [data-baseweb="select"] svg {
+    color: #D9BC8A !important;
+    fill: #D9BC8A !important;
+}
+[data-testid="stSidebar"] [data-testid="stExpander"] {
+    background: rgba(255, 255, 255, .05) !important;
+    border: 1px solid rgba(243, 226, 197, .18) !important;
+    border-radius: 14px !important;
+    overflow: hidden;
+}
+[data-testid="stSidebar"] [data-testid="stExpander"] details {
+    background: transparent !important;
+}
+[data-testid="stSidebar"] [data-testid="stExpander"] summary,
+[data-testid="stSidebar"] [data-testid="stExpander"] summary p,
+[data-testid="stSidebar"] [data-testid="stExpander"] summary span {
+    color: #F3E2C5 !important;
+}
+[data-testid="stSidebar"] [data-testid="stSlider"] label,
+[data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stWidgetLabel"],
+[data-testid="stSidebar"] [data-testid="stSlider"] p,
+[data-testid="stSidebar"] [data-testid="stSlider"] span,
+[data-testid="stSidebar"] [data-testid="stSlider"] div {
+    color: rgba(247, 241, 230, .85) !important;
+}
+[data-testid="stSidebar"] [data-testid="stSlider"] [role="slider"] {
+    background: var(--azure) !important;
+}
+[data-testid="stSidebar"] [data-testid="stSlider"] [data-testid="stSliderTrack"] {
+    background: rgba(255, 255, 255, .18) !important;
+}
+
 /* ---------- Hero ---------- */
 .hero {
     position: relative; overflow: hidden; border-radius: 28px;
