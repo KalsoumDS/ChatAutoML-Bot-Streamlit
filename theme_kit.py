@@ -420,7 +420,7 @@ section[data-testid="stFileUploaderDropzone"],
     color: var(--muted) !important; font-size: 0 !important;
 }
 [data-testid="stFileUploaderDropzoneInstructions"] small::after {
-    content: "200 Mo max · CSV, XLSX, XLS, PDF";
+    content: "__UPLOAD_FORMATS__";
     font-size: .74rem; color: var(--muted);
 }
 [data-testid="stFileUploaderDropzone"] button,
@@ -661,9 +661,12 @@ section[data-testid="stFileUploaderDropzone"],
 
 # ── Helpers HTML ───────────────────────────────────────────────────────────
 
-def inject() -> None:
-    """Injecte la feuille de style du thème (à appeler une fois, après set_page_config)."""
-    st.markdown(CSS, unsafe_allow_html=True)
+def inject(file_types: str = "200 Mo max · CSV, XLSX, XLS, PDF") -> None:
+    """Injecte la feuille de style du thème (à appeler une fois, après set_page_config).
+
+    ``file_types`` : formats affichés sous le dropzone (ex. "200 Mo max · PDF, DOCX, TXT").
+    """
+    st.markdown(CSS.replace("__UPLOAD_FORMATS__", file_types), unsafe_allow_html=True)
 
 
 def _svg_img(svg: str, css_class: str = "") -> str:

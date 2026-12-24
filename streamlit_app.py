@@ -153,7 +153,7 @@ h1 {
 """, unsafe_allow_html=True)
 
 # Thème unifié "or & crème" — injecté après le CSS embarqué pour primer.
-inject_theme()
+inject_theme(file_types="200 Mo max · CSV, XLSX, XLS, Parquet, JSON")
 
 # --- Initialisation de la session ---
 def initialize_session():

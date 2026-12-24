@@ -60,7 +60,7 @@ CHATBOT_ICON = getattr(cfg, 'CHATBOT_ICON', '🤖')
 CHATBOT_DESCRIPTION = getattr(cfg, 'CHATBOT_DESCRIPTION', 'Votre assistant AutoML pour données tabulaires.')
 
 st.set_page_config(page_title=CHATBOT_NAME, page_icon=CHATBOT_ICON, layout="wide")
-inject_theme()
+inject_theme(file_types="200 Mo max · CSV, XLSX, XLS, Parquet, JSON")
 
 
 def _normalize_dataframe_for_streamlit(df: pd.DataFrame) -> pd.DataFrame:
