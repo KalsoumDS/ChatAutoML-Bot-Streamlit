@@ -19,7 +19,7 @@ Upload (CSV / XLSX / Parquet / JSON)
   → Automatic task detection (classification / regression)
   → EDA: statistics, distributions, missing values
   → Preprocessing: encoding, scaling, resampling (SMOTE & variants)
-  → AutoML search: grid or random search over a model zoo
+  → AutoML search: Optuna Bayesian, grid or random search over a model zoo
   → Evaluation: accuracy, F1, AUC-ROC, RMSE… + over/under-fitting detection
   → Explanation: feature importance + templated insights
 ```
@@ -32,10 +32,14 @@ Upload (CSV / XLSX / Parquet / JSON)
 ## Features
 
 - Guided step-by-step sidebar with a persistent chat assistant
+- Optuna Bayesian hyperparameter optimization (25 trials max, time-bounded)
+- Markdown report download after the pipeline
+- Sample HR dataset (`demo_data.csv`) for quick demos
 - Handles class imbalance via SMOTE / over / under-sampling
 - Overfitting & underfitting diagnostics on train/test metrics
 - Feature importance extraction and plain-language explanations
 - Optional LLM explanations (Ollama / OpenAI / Mistral / template fallback)
+- Dockerfile + QUICKSTART.md included
 - Sample datasets generator (`datasets/`) for quick demos
 
 ## Installation

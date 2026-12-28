@@ -18,7 +18,7 @@ RANDOM_STATE = 42
 CV_FOLDS = 5
 
 # Paramètres de recherche d'hyperparamètres
-SEARCH_METHOD = 'grid'  # 'grid' ou 'random'
+SEARCH_METHOD = 'grid'  # 'grid', 'random' ou 'optuna'
 N_ITER_RANDOM_SEARCH = 20
 
 # Stratégie de rééchantillonnage

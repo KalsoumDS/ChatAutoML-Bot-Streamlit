@@ -1183,6 +1183,7 @@ def perform_automl():
                     evaluation=evaluation,
                     task_type=task_type,
                 )
+                st.session_state.final_summary = summary_md
                 add_message(
                     "assistant",
                     content={
@@ -1704,11 +1705,30 @@ def main():
         if preprocessing_done:
             with st.expander("4. Lancer AutoML", expanded=preprocessing_done and not automl_done):
                 if not automl_done:
+                    opt_choice = st.selectbox(
+                        "Optimisation Hyperparamètres",
+                        ["Optuna (Bayésien)", "RandomizedSearchCV", "GridSearchCV"],
+                        index=0,
+                        key="search_method_select",
+                    )
+                    st.session_state.search_method = (
+                        'optuna' if 'Optuna' in opt_choice
+                        else 'random' if 'Random' in opt_choice
+                        else 'grid'
+                    )
                     if st.button("🚀 Lancer l'AutoML", width='stretch', type="primary"):
                         perform_automl()
                         st.rerun()
             if automl_done:
                 st.success("AutoML terminé.")
+                if st.session_state.get('final_summary'):
+                    st.download_button(
+                        label="📥 Télécharger le Rapport (Markdown)",
+                        data=st.session_state.final_summary,
+                        file_name=f"rapport_automl_{pd.Timestamp.now().strftime('%Y%m%d_%H%M')}.md",
+                        mime="text/markdown",
+                        width='stretch',
+                    )
 
         st.divider()
         if st.button("🔄 Recommencer", width='stretch'):

@@ -3,7 +3,7 @@ Module de recherche de modèles et hyperparamètres (AutoML)
 """
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
+from sklearn.model_selection import GridSearchCV, RandomizedSearchCV, cross_val_score
 from typing import Dict, List, Any, Optional
 from .model_zoo import ModelZoo
 import time
@@ -118,8 +118,50 @@ class ModelSearcher:
                 # Créer le modèle de base
                 base_model = model_class()
 
-                # Recherche d'hyperparamètres
-                if self.search_method == 'grid' and len(param_grid) > 0 and effective_cv is not None:
+                # Recherche d'hyperparamètres (Optuna bayésien, Grid ou Random)
+                if self.search_method == 'optuna' and len(param_grid) > 0 and effective_cv is not None:
+                    try:
+                        import optuna
+                        optuna.logging.set_verbosity(optuna.logging.WARNING)
+
+                        def objective(trial):
+                            trial_params = {}
+                            for p_name, p_vals in param_grid.items():
+                                if isinstance(p_vals, list):
+                                    trial_params[p_name] = trial.suggest_categorical(p_name, p_vals)
+                            candidate = model_class(**trial_params)
+                            cv_s = cross_val_score(
+                                candidate, X_train, y_train,
+                                cv=effective_cv, scoring=scoring, n_jobs=1,
+                            )
+                            return float(np.mean(cv_s))
+
+                        study = optuna.create_study(direction="maximize")
+                        study.optimize(objective, n_trials=min(self.n_iter, 25), timeout=30)
+                        best_params = study.best_params
+                        best_model = model_class(**best_params)
+                        best_model.fit(X_train, y_train)
+                        scores = self._compute_all_scores(best_model, X_train, y_train, task_type, effective_cv)
+                        best_score = scores.get(metric_mapping.get(metric.lower(), scoring), study.best_value)
+
+                        elapsed_time = time.time() - start_time
+                        results.append({
+                            'model_name': model_name,
+                            'model': best_model,
+                            'best_params': best_params,
+                            'best_score': float(best_score),
+                            'scores': scores,
+                            'elapsed_time': elapsed_time,
+                        })
+                        print(f"  ✓ {model_name}: score={best_score:.4f} (optuna, temps: {elapsed_time:.2f}s)")
+                        continue
+                    except Exception as opt_err:
+                        print(f"  ⚠ Optuna a échoué pour {model_name} ({opt_err}), fallback RandomizedSearchCV")
+                        search = RandomizedSearchCV(
+                            base_model, param_grid, cv=effective_cv, scoring=scoring,
+                            n_iter=min(self.n_iter, 10), n_jobs=1, verbose=0, random_state=42,
+                        )
+                elif self.search_method == 'grid' and len(param_grid) > 0 and effective_cv is not None:
                     search = GridSearchCV(
                         base_model,
                         param_grid,

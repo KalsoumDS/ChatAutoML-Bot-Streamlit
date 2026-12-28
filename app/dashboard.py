@@ -19,6 +19,7 @@ def create_final_summary(analysis: Dict[str, Any],
     search_method_label = {
         'grid': 'recherche par grille',
         'random': 'recherche aléatoire',
+        'optuna': 'recherche bayésienne (Optuna)',
         'bayesian': 'recherche bayésienne',
     }.get(str(search_method).lower(), str(search_method))
     task_label = {'classification': 'classification', 'regression': 'régression'}.get(task_type, task_type)
